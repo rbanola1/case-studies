@@ -2,16 +2,18 @@
 
 Care homes are often sold, renamed or moved to a new owner, and the CRM falls behind. This tool compares the homes on Bellhaven's website with the CRM, suggests fixes with evidence, and updates the CRM only after a person approves each one.
 
-**Status:** design done, code in progress.
+**Status:** working. Python 3 only, nothing to install.
 
 ## The problem
 
 A care home stays in the same building, but its owner and name can change. The website gets updated and the CRM does not, so the two stop matching.
 
+**Source of truth:** the website, for which homes Bellhaven has now and their names and addresses. Revenue and unpaid money exist only in the CRM, so those always come from the CRM.
+
 ```mermaid
 flowchart TD
-    E["A care home is sold,<br/>renamed or newly added"] --> W["Owner's website<br/>is updated"]
-    E --> C["CRM is not updated"]
+    E["A care home is sold,<br/>renamed or newly added"] --> W["Owner's website is updated<br/>SOURCE OF TRUTH"]
+    E --> C["CRM is not updated<br/>HAS THE ERRORS"]
     C --> P1["Old name"]
     C --> P2["Wrong parent<br/>company"]
     C --> P3["Same home<br/>listed twice"]
@@ -65,3 +67,30 @@ flowchart TD
 | Wrong parent, past revenue and money unpaid | Keep the old account and its parent. Create a new account under the right parent and set `chow_current_account` on the old one |
 | On the website, not in the CRM | Create a new account |
 | Under Bellhaven in the CRM, not on the website | Mark Needs Review, or link to the new owner's account if there is one |
+
+## Run it
+
+1. Copy `.env.example` to `.env` and add the CRM token.
+2. `python run.py` reads the website and the CRM and saves suggestions. It never writes to the CRM.
+3. `python app.py`, then open http://localhost:8765 to approve or reject.
+4. `python tests/test_sync.py` runs the tests on a fake CRM.
+
+To run it daily, use the cron line in `schedule/crontab.txt`.
+
+## Files
+
+| File | Job |
+|---|---|
+| `scrape.py` | Copies the homes from the website |
+| `match.py` | All the matching rules. Suggests, never writes |
+| `store.py` | Decision log (SQLite) |
+| `app.py` | Review page |
+| `writer.py` | The only file that changes the CRM, after approval. Reads each change back to confirm it |
+| `crm.py` | API calls |
+| `run.py` | The daily check |
+
+## Safety
+
+- If the CRM record changed after the suggestion was made, the write stops.
+- If a write fails halfway, approving again continues without creating a second account.
+- If the website returns fewer than 20 homes, the check stops instead of flagging everything.

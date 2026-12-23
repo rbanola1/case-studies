@@ -1,0 +1,2 @@
+# Run the check every day at 6:00 AM. It only saves suggestions; a person approves them in the review app.
+0 6 * * * cd /path/to/bellhaven-crm-sync && python3 run.py >> run.log 2>&1
