@@ -38,6 +38,17 @@ def crm_link(account_id, label):
     return f'<a target="_blank" href="{config.BASE_URL}/crm/{config.TOKEN}/accounts/{ESC(account_id)}">{ESC(label)}</a>'
 
 
+def quick_links(item):
+    """Links to check the evidence: the home on the website, and each account in the CRM."""
+    if item["home"]:
+        links = [f'<a target="_blank" href="{config.BASE_URL}{ESC(item["home"]["url"])}">Open on website</a>']
+    else:
+        links = [f'Not on the website (<a target="_blank" href="{config.BASE_URL}/communities">see the full list</a>)']
+    accounts = ([item["account"]] if item["account"] else []) + item["others"]
+    links += [crm_link(a["account_id"], "Open in CRM: " + a["name"]) for a in accounts] or ["Not in the CRM yet"]
+    return "<p>" + " &nbsp;|&nbsp; ".join(links) + "</p>"
+
+
 def compare(item):
     """Website and CRM side by side, differences in red."""
     home, accounts = item["home"], ([item["account"]] if item["account"] else []) + item["others"]
@@ -87,7 +98,7 @@ def writes(item):
 
 def card(item):
     tag = ' <span class="tag">Judgment call: read carefully</span>' if item["judgment"] else ""
-    out = f'<div class="card" id="{item["id"]}"><h3>{ESC(item["title"])}{tag}</h3><div class="muted">{ESC(item["kind"])}</div>'
+    out = f'<div class="card" id="{item["id"]}"><h3>{ESC(item["title"])}{tag}</h3><div class="muted">{ESC(item["kind"])}</div>{quick_links(item)}'
     out += "<ul>" + "".join(f"<li>{ESC(w)}</li>" for w in item["why"]) + "</ul>"
     if item["account"]:
         out += compare(item)
