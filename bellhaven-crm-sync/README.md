@@ -4,7 +4,36 @@ Care homes are often sold, renamed or moved to a new owner, and the CRM falls be
 
 **Status:** design done, code in progress.
 
-## Architecture
+## The problem
+
+A care home stays in the same building, but its owner and name can change. The website gets updated and the CRM does not, so the two stop matching.
+
+```mermaid
+flowchart TD
+    E["A care home is sold,<br/>renamed or newly added"] --> W["Owner's website<br/>is updated"]
+    E --> C["CRM is not updated"]
+    C --> P1["Old name"]
+    C --> P2["Wrong parent<br/>company"]
+    C --> P3["Same home<br/>listed twice"]
+    C --> P4["Home missing<br/>from CRM"]
+    C --> P5["Home still listed<br/>after it left"]
+    P1 --> R["Sales contacts the wrong company<br/>Billing chases the wrong owner"]
+    P2 --> R
+    P3 --> R
+    P4 --> R
+    P5 --> R
+```
+
+| Problem | Example from the data |
+|---|---|
+| Old name | The website says Bellhaven of Chagrin Falls. The CRM says Riverbend Manor Care Center, at the same address |
+| Wrong parent | Bellhaven Crossings of Lima is on Bellhaven's website, but the CRM has it under Harborview |
+| Wrong parent with money unpaid | Bellhaven of Tiffin is under Cedar Trail in the CRM and still owes $12,400, so its parent cannot simply be changed |
+| Listed more than once | Three CRM accounts share the Monroe address |
+| Missing | Amberly Manor in Hudson, OH is not in the CRM. A different Amberly Manor, in Colorado, is |
+| Still listed | Bellhaven of Coldwater is under Bellhaven in the CRM but is not on the website |
+
+## The solution: architecture
 
 ```mermaid
 flowchart TD
