@@ -65,9 +65,21 @@ def compare(item):
 
 
 def writes(item):
+    known = {a["account_id"]: a for a in ([item["account"]] if item["account"] else []) + item["others"]}
+
+    def show(field, value):
+        if value == "$NEW":
+            return "the new account"
+        if field == "parent_id":
+            return config.PARENT_NAME
+        if value in known:   # say which account it is, not only its id
+            owner = (known[value]["parent_name"] or "no parent").replace(" (Parent Account)", "")
+            return ESC(f"{known[value]['name']}, under {owner} (id {value})")
+        return ESC(value)
+
     lines = []
     for step in item["steps"]:
-        fields = "; ".join(f"{FIELD[k]} = {'the new account' if v == '$NEW' else config.PARENT_NAME if k == 'parent_id' else ESC(v)}"
+        fields = "; ".join(f"{FIELD[k]} = {show(k, v)}"
                            for k, v in step["fields"].items())
         lines.append(f"<li><b>{'Create a new account' if step['do'] == 'create' else 'Update ' + ESC(step['name'])}</b>: {fields}</li>")
     return "<div class='write'><b>If you approve, this is sent to the CRM:</b><ul>" + "".join(lines) + "</ul></div>"
