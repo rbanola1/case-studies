@@ -68,6 +68,10 @@ flowchart TD
 | On the website, not in the CRM | Create a new account |
 | Under Bellhaven in the CRM, not on the website | Mark Needs Review, or link to the new owner's account if there is one |
 
+## Results
+
+26 fixes reviewed and approved. See [DECISIONS.md](DECISIONS.md) for the reason behind each one. A fresh run now finds nothing left to fix.
+
 ## Run it
 
 1. Copy `.env.example` to `.env` and add the CRM token.
