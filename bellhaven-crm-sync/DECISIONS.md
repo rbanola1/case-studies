@@ -2,6 +2,29 @@
 
 All 26 suggestions, what each one changed in the CRM, and why I approved it. The same table is in [decisions.xlsx](decisions.xlsx).
 
+## Summary
+
+| CRM accounts | Before | After | Change |
+|---|---|---|---|
+| Active | 112 | 109 | -3 |
+| Inactive | 9 | 16 | +7 |
+| Needs Review | 0 | 2 | +2 |
+| **Total** | **121** | **127** | **+6** |
+
+| What was done | Accounts |
+|---|---|
+| New accounts created | 6 |
+| Duplicates marked Inactive | 7 |
+| Marked Needs Review | 2 |
+| Old accounts kept and linked (unpaid money) | 3 |
+| Parent changed | 4 |
+| Name updated | 9 |
+| Address or zip corrected | 2 |
+
+Some accounts had two changes, such as a new parent and a new name.
+
+## All 26 decisions
+
 | # | Issue | Home | What gets saved in the CRM | Decision | Source of truth | Why I approved it |
 |---|---|---|---|---|---|---|
 | 1 | Not in the CRM | Amberly Manor | New account under Bellhaven | Approved | Website | The Hudson, Ohio address is not in the CRM. The CRM's Amberly Manor is a different home, in Colorado. |
