@@ -135,7 +135,8 @@ class Flow(unittest.TestCase):
         self.put(account("A", "Old Manor"))
         before = copy.deepcopy(self.db)
         item = self.check(home())[0]
-        self.assertTrue(writer.reject(item["id"]))
+        self.assertTrue(writer.reject(item["id"], "Check with sales"))
+        self.assertIn("Check with sales", store.get(item["id"])["result"])
         self.assertEqual((self.check(home()), self.db), ([], before))
         self.assertFalse(writer.approve(item["id"])[0])
 

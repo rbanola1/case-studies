@@ -151,7 +151,7 @@ def check_extra(account, accounts):
     if account["status"] == "Needs Review":
         return None
     why.append("Nothing in the CRM shows who owns it now, so a person should check before it is closed.")
-    note = "Not on Bellhaven's website. No sign of a new owner in the CRM. Confirm ownership."
+    note = "Not on Bellhaven's website, and no sign of a new owner in the CRM. Check with the sales person before changing the owner."
     return proposal("Not on website: needs review", account["name"], why,
                     [update(account, {"status": "Needs Review", "note": note})], account=account, judgment=True)
 

@@ -24,7 +24,8 @@ h3{margin:0 0 6px;font-size:17px}.tag{font-size:12px;background:#fde9c8;color:#6
 table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #e3e6ea;padding:5px 9px;text-align:left;font-size:14px}
 th{background:#f4f5f7}.diff{background:#ffd9dc}ul{margin:6px 0;padding-left:20px}.write{background:#eef4ff;padding:8px 12px;border-radius:6px}
 form{display:inline}button{font:inherit;border:0;border-radius:6px;padding:8px 16px;cursor:pointer;background:#e4e7ec}
-.yes{background:#1d7a3e;color:#fff}.no{background:#b3261e;color:#fff}.muted{color:#5c6675;font-size:13px}.err{color:#b3261e}
+.yes{background:#1d7a3e;color:#fff}.no{background:#b3261e;color:#fff}.why{font:inherit;padding:7px 10px;border:1px solid #c5cad3;border-radius:6px;width:300px;margin-left:24px}
+.muted{color:#5c6675;font-size:13px}.err{color:#b3261e}
 """
 
 
@@ -32,6 +33,12 @@ def button(action, label, css="", ask="", **fields):
     hidden = "".join(f'<input type="hidden" name="{k}" value="{ESC(v)}">' for k, v in fields.items())
     confirm = f' onsubmit="return confirm(\'{ask}\')"' if ask else ""
     return f'<form method="post" action="/{action}"{confirm}>{hidden}<button class="{css}">{label}</button></form>'
+
+
+def reject_form(item_id):
+    return (f'<form method="post" action="/reject"><input type="hidden" name="id" value="{ESC(item_id)}">'
+            '<input class="why" name="reason" maxlength="300" placeholder="Reason for rejecting (optional)" autocomplete="off"> '
+            '<button class="no">Reject</button></form>')
 
 
 def crm_link(account_id, label):
@@ -106,7 +113,7 @@ def card(item):
     if item["status"] == "pending":
         if item["result"]:
             out += f'<p class="err">{ESC(item["result"])}</p>'
-        out += "<p>" + button("approve", "Approve", "yes", id=item["id"]) + " " + button("reject", "Reject", "no", id=item["id"]) + "</p>"
+        out += "<p>" + button("approve", "Approve", "yes", id=item["id"]) + " " + reject_form(item["id"]) + "</p>"
     else:
         out += f'<p><b>{ESC(item["status"].capitalize())}</b> <span class="muted">{ESC(item["updated_at"])} UTC. {ESC(item["result"])}</span> '
         if item["status"] == "approved":
@@ -140,14 +147,14 @@ def page(view, message):
     return out + ("" if shown else "<p>Nothing here.</p>") + "</main>"
 
 
-def act(action, ids):
+def act(action, ids, reason=""):
     if action == "check":
         return run.main()
     if action == "approve":
         results = [writer.approve(i) for i in ids]
         errors = [text for ok, text in results if not ok]
         return f"{len(results) - len(errors)} saved in the CRM." + (" Problem: " + " | ".join(errors) if errors else "")
-    done = [getattr(writer, action)(i) for i in ids]
+    done = [writer.reject(i, reason) if action == "reject" else writer.reopen(i) for i in ids]
     return ("Rejected. Nothing was sent to the CRM." if action == "reject" else "Moved back to review.") if all(done) else "Already decided."
 
 
@@ -180,7 +187,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(404, "Not found")
         form = parse_qs(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode())
         try:
-            message = act(action, [i for i in form.get("id", [""])[0].split(",") if i])
+            message = act(action, [i for i in form.get("id", [""])[0].split(",") if i],
+                          form.get("reason", [""])[0])
         except (Exception, SystemExit) as error:
             message = f"Problem: {error}"
         self.reply(303, Location="/?" + urlencode({"msg": message}))

@@ -39,8 +39,10 @@ def approve(proposal_id):
     return True, "Saved in the CRM."
 
 
-def reject(proposal_id):
-    return store.move(proposal_id, "pending", "rejected", "Nothing sent to the CRM.")
+def reject(proposal_id, reason=""):
+    """The reason stays in the decision log. Nothing goes to the CRM."""
+    text = f"Reason: {reason.strip()[:300]}. " if reason.strip() else ""
+    return store.move(proposal_id, "pending", "rejected", text + "Nothing sent to the CRM.")
 
 
 def reopen(proposal_id):
