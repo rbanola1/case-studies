@@ -140,6 +140,11 @@ class Flow(unittest.TestCase):
         self.assertEqual((self.check(home()), self.db), ([], before))
         self.assertFalse(writer.approve(item["id"])[0])
 
+    def test_rewording_a_note_is_not_a_new_decision(self):
+        step = match.update(account("A", "X"), {"status": "Needs Review", "note": "one"})
+        other = match.update(account("A", "X"), {"status": "Needs Review", "note": "two"})
+        self.assertEqual(match.fingerprint("p", [step]), match.fingerprint("p", [other]))
+
     def test_changed_crm_is_not_overwritten(self):
         self.put(account("A", "Old Manor"))
         item = self.check(home())[0]

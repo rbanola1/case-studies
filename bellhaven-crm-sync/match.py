@@ -46,12 +46,18 @@ def lookalikes(home, accounts):
     return [a for a in accounts if words and words <= set(clean(a["name"]).split())]
 
 
+def fingerprint(place, steps):
+    """Same place + same fix = same id. Note wording is left out: rewording a note is not a new decision."""
+    fix = [{**s, **{part: {k: v for k, v in s[part].items() if k != "note"} for part in ("fields", "before") if part in s}}
+           for s in steps]
+    return hashlib.sha256(json.dumps([place, fix], sort_keys=True).encode()).hexdigest()[:16]
+
+
 def proposal(kind, title, why, steps, home=None, account=None, others=(), judgment=False):
     """Steps are the exact API calls to make if approved. The id is a fingerprint of place + steps,
     so the same suggestion always gets the same id and a decided one is never asked again."""
     place = home["url"] if home else account["account_id"]
-    fingerprint = hashlib.sha256(json.dumps([place, steps], sort_keys=True).encode()).hexdigest()[:16]
-    return {"id": fingerprint, "kind": kind, "title": title, "why": why, "steps": steps, "home": home,
+    return {"id": fingerprint(place, steps), "kind": kind, "title": title, "why": why, "steps": steps, "home": home,
             "account": account, "others": list(others), "judgment": judgment}
 
 
