@@ -26,6 +26,8 @@ flowchart TD
     P5 --> R
 ```
 
+These examples show the CRM before the fixes.
+
 | Problem | Example from the data |
 |---|---|
 | Old name | The website says Bellhaven of Chagrin Falls. The CRM says Riverbend Manor Care Center, at the same address |
