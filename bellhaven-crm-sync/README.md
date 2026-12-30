@@ -1,10 +1,25 @@
 # Bellhaven CRM sync
 
-Care homes are often sold, renamed or moved to a new owner, and the CRM falls behind. This tool compares the homes on Bellhaven's website with the CRM, suggests fixes with evidence, and updates the CRM only after a person approves each one.
+Care homes are often sold, renamed or moved to a new owner, and the CRM falls behind. This tool compares the homes on a company's website with the CRM, suggests fixes with evidence, and updates the CRM only after a person approves each one.
 
-**Status:** working. Python 3 only, nothing to install.
+Bellhaven is a fictional company and all the data is sample data. Python 3 only, nothing to install.
 
-## The problem
+## The project in STAR format
+
+```mermaid
+flowchart TD
+    S["<b>SITUATION</b><br/>35 homes on the website, 121 CRM accounts<br/>Old names, wrong parents, duplicates, missing homes"]
+    T["<b>TASK</b><br/>Match every home to one correct account<br/>Protect accounts with unpaid money<br/>Change nothing without approval"]
+    A["<b>ACTION</b><br/>Built a scraper, a matcher, a review app<br/>and a CRM writer. Reviewed 26 fixes"]
+    R["<b>RESULT</b><br/>All 35 homes have one correct active account<br/>A fresh run finds 0 left to fix"]
+    S --> T --> A --> R
+    style S fill:#fde2e1,stroke:#c0392b,color:#1a1a1a
+    style T fill:#fff3cd,stroke:#b7950b,color:#1a1a1a
+    style A fill:#dbeafe,stroke:#1f5fa8,color:#1a1a1a
+    style R fill:#d9f2e0,stroke:#1e8449,color:#1a1a1a
+```
+
+## Situation
 
 A care home stays in the same building, but its owner and name can change. The website gets updated and the CRM does not, so the two stop matching.
 
@@ -37,7 +52,19 @@ These examples show the CRM before the fixes.
 | Missing | Amberly Manor in Hudson, OH is not in the CRM. A different Amberly Manor, in Colorado, is |
 | Still listed | Bellhaven of Coldwater is under Bellhaven in the CRM but is not on the website |
 
-## The solution: architecture
+## Task
+
+- Match every home on the website to exactly one CRM account.
+- Fix wrong names, parents, addresses and duplicates, and add missing homes.
+- Follow the billing rule: if an account has past revenue **and** unpaid money, never change its parent. Keep it, and link it to an account under the new parent.
+- Write nothing to the CRM without a person's approval.
+- Make it safe to run daily, without asking about the same item twice.
+
+## Action
+
+I directed the build with Claude Code, which wrote the code and tests and prepared suggested answers. I questioned the logic, asked for changes and made the final decision on every fix. The tool itself uses plain rules with no AI calls, so every suggestion can be explained.
+
+### Architecture
 
 ```mermaid
 flowchart TD
@@ -51,7 +78,7 @@ flowchart TD
     X -- "Write (POST, PATCH)" --> C
 ```
 
-## How the logic works
+### How the logic works
 
 1. **Scrape** every home on the website: name, address, city, state, zip and care offerings.
 2. **Match on address first.** Same street and city means the same home, because names change when a home is sold but the building does not move. Name and zip are supporting checks.
@@ -59,7 +86,7 @@ flowchart TD
 4. **Review.** Nothing is written without approval.
 5. **Remember** every decision, so a daily re-run never asks about the same item again.
 
-## What each case does
+### What each case does
 
 | Case | Fix |
 |---|---|
@@ -70,9 +97,24 @@ flowchart TD
 | On the website, not in the CRM | Create a new account |
 | Under Bellhaven in the CRM, not on the website | Mark Needs Review, or link to the new owner's account if there is one |
 
-## Results
+## Result
 
-26 fixes reviewed and approved. See [DECISIONS.md](DECISIONS.md) for the reason behind each one. A fresh run now finds nothing left to fix.
+| CRM accounts | Before | After |
+|---|---|---|
+| Active | 112 | 109 |
+| Inactive | 9 | 16 |
+| Needs Review | 0 | 2 |
+| **Total** | **121** | **127** |
+
+- All 35 homes on the website now have exactly one correct active account.
+- 26 fixes reviewed and approved: 6 new accounts created, 7 duplicates closed, and 4 parents, 9 names and 2 addresses corrected.
+- 3 accounts with unpaid money kept their parent and billing history, and were linked to the current account.
+- 2 homes marked Needs Review, because there was no proof they were sold.
+- A fresh run finds nothing left to fix, and all 16 tests pass.
+
+See [DECISIONS.md](DECISIONS.md) for the reason behind each fix.
+
+**What I would build next:** a Needs Review button in the app, an alert to sales when a parent changes, and moving contacts from old accounts to new ones.
 
 ## Run it
 
