@@ -7,11 +7,11 @@ Bellhaven is a fictional company and all the data is sample data. Python 3 only,
 ## The project in STAR format
 
 ```mermaid
-flowchart TD
-    S["<b>SITUATION</b><br/>35 homes on the website, 121 CRM accounts<br/>Old names, wrong parents, duplicates, missing homes"]
-    T["<b>TASK</b><br/>Match every home to one correct account<br/>Protect accounts with unpaid money<br/>Change nothing without approval"]
-    A["<b>ACTION</b><br/>Built a scraper, a matcher, a review app<br/>and a CRM writer. Reviewed 26 fixes"]
-    R["<b>RESULT</b><br/>All 35 homes have one correct active account<br/>A fresh run finds 0 left to fix"]
+flowchart LR
+    S["<b>SITUATION</b><br/>CRM does not<br/>match the website:<br/>35 homes,<br/>121 accounts"]
+    T["<b>TASK</b><br/>One correct<br/>account per home,<br/>nothing changed<br/>without approval"]
+    A["<b>ACTION</b><br/>Built a scraper,<br/>matcher and<br/>review app.<br/>Reviewed 26 fixes"]
+    R["<b>RESULT</b><br/>All 35 homes<br/>have one correct<br/>account. 0 left<br/>to fix"]
     S --> T --> A --> R
     style S fill:#fde2e1,stroke:#c0392b,color:#1a1a1a
     style T fill:#fff3cd,stroke:#b7950b,color:#1a1a1a
